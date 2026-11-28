@@ -912,3 +912,61 @@ select {
     font-size: 13px;
   }
 }
+/* Ajuste responsivo para celular */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.main-col,
+.view,
+.circle-bar,
+.circle-section,
+.quick-box,
+.card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.quick-trigger {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-text {
+  overflow-wrap: anywhere;
+}
+
+.circle-scroll,
+.cat-strip {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 959px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    padding: 8px 12px;
+  }
+
+  .circle-card {
+    flex: 0 0 156px;
+  }
+
+  .mobile-nav {
+    width: calc(100% - 24px);
+    max-width: 390px;
+    justify-content: space-between;
+    padding: 6px 12px;
+  }
+
+  .mnav-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
