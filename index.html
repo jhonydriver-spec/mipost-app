@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="crema" data-texture="liso">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Post" />
+    <meta name="theme-color" content="#E45735" id="metaThemeColor" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Post</title>
+  </head>
+  <body>
+    <div id="splash" class="splash">
+      <div class="splash-icon">P</div>
+      <div class="splash-title">Post</div>
+    </div>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">Post</div>
+        <nav class="side-nav">
+          <button class="nav-btn active" data-nav="feed">Inicio</button>
+          <button class="nav-btn" data-nav="discover">Explorar</button>
+          <button class="nav-btn" data-nav="profile">Perfil</button>
+          <button class="nav-btn" data-open="theme">Temas y colores</button>
+          <button class="nav-btn hidden" id="installBtnDesk">
+            Instalar app
+          </button>
+        </nav>
+        <button class="btn-primary full" data-open="composer">
+          + Nuevo Post
+        </button>
+        <div id="sideUserBox" class="side-user"></div>
+      </aside>
+
+      <main class="main-col">
+        <header class="mobile-header">
+          <div class="brand">Post</div>
+          <div class="header-actions">
+            <button class="icon-btn" data-open="theme" title="Temas">🎨</button>
+            <button class="icon-btn hidden" id="installBtnMob" title="Instalar">
+              📲
+            </button>
+            <button class="btn-outline sm" id="authHeaderBtn">Entrar</button>
+          </div>
+        </header>
+
+        <section id="view-feed" class="view active">
+          <div class="feed-tabs">
+            <button class="tab-btn active" data-feed="foryou">Para ti</button>
+            <button class="tab-btn" data-feed="following">Siguiendo</button>
+          </div>
+          <div id="circleBar" class="circle-bar"></div>
+          <div id="feedContainer" class="feed-list"></div>
+        </section>
+
+        <section id="view-discover" class="view">
+          <div class="search-box">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Buscar por lugar, comida, trabajo o @usuario..."
+            />
+          </div>
+          <div id="discoverResults" class="feed-list"></div>
+        </section>
+
+        <section id="view-profile" class="view">
+          <div id="profileContainer"></div>
+        </section>
+      </main>
+
+      <aside class="right-col">
+        <div class="card widget">
+          <h3>Lugares recientes</h3>
+          <div id="trendingPlaces" class="chips-wrap"></div>
+        </div>
+        <div class="card widget">
+          <h3>Personas en Post</h3>
+          <div id="suggestedUsers" class="suggested-list"></div>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="mobile-nav">
+      <button class="mnav-btn active" data-nav="feed">Inicio</button>
+      <button class="mnav-btn" data-nav="discover">Explorar</button>
+      <button class="mnav-fab" data-open="composer">+</button>
+      <button class="mnav-btn" data-open="theme">Temas</button>
+      <button class="mnav-btn" data-nav="profile">Perfil</button>
+    </nav>
+
+    <div id="authModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="authTitle">Entrar a Post</h2>
+          <button class="icon-btn" data-close="authModal">✕</button>
+        </div>
+        <form id="authForm" class="form-stack">
+          <div id="signupFields" class="form-stack hidden">
+            <input id="authName" type="text" placeholder="Tu nombre" />
+            <input
+              id="authUser"
+              type="text"
+              placeholder="Usuario (ej: jhony_py)"
+            />
+            <input
+              id="authWork"
+              type="text"
+              placeholder="¿Dónde trabajas? (opcional)"
+            />
+          </div>
+          <input
+            id="authEmail"
+            type="email"
+            placeholder="Correo electrónico"
+            required
+          />
+          <input
+            id="authPass"
+            type="password"
+            placeholder="Contraseña (mín. 6 caracteres)"
+            required
+            minlength="6"
+          />
+          <p id="authError" class="error-msg"></p>
+          <button type="submit" class="btn-primary full" id="authSubmit">
+            Entrar
+          </button>
+        </form>
+        <button id="authToggle" class="link-btn">
+          ¿No tienes cuenta? Regístrate
+        </button>
+      </div>
+    </div>
+
+    <div id="composerModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Nuevo Post</h2>
+          <button class="icon-btn" data-close="composerModal">✕</button>
+        </div>
+        <form id="postForm" class="form-stack">
+          <textarea
+            id="postText"
+            rows="3"
+            placeholder="¿Qué estás haciendo hoy?"
+          ></textarea>
+          <div class="grid-2">
+            <input
+              id="postPlace"
+              type="text"
+              placeholder="📍 Lugar donde fuiste"
+            />
+            <input
+              id="postAteWith"
+              type="text"
+              placeholder="🍽️ Con quién comiste"
+            />
+          </div>
+          <div class="row-inline">
+            <input id="postWork" type="text" placeholder="💼 Dónde trabajas" />
+            <button type="button" class="btn-outline sm" id="btnUseMyWork">
+              Mi trabajo
+            </button>
+          </div>
+          <select id="postCategory">
+            <option value="Día a día">Día a día</option>
+            <option value="Comida">Comida</option>
+            <option value="Trabajo">Trabajo</option>
+            <option value="Salida">Salida</option>
+            <option value="Café">Café</option>
+            <option value="Viaje">Viaje</option>
+          </select>
+          <div class="upload-row">
+            <label class="btn-outline sm">
+              📷 Foto / 🎬 Video (60s)
+              <input
+                id="postImageInput"
+                type="file"
+                accept="image/*,video/*"
+                hidden
+              />
+            </label>
+            <span id="fileName" class="muted sm"
+              >O elige una tarjeta de color</span
+            >
+          </div>
+          <div id="cardColorPicker" class="swatch-row"></div>
+          <button type="submit" class="btn-primary full" id="postSubmitBtn">
+            Publicar
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div id="commentsModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Comentarios</h2>
+          <button class="icon-btn" data-close="commentsModal">✕</button>
+        </div>
+        <div id="commentsList" class="comments-list"></div>
+        <form id="commentForm" class="row-inline">
+          <input
+            id="commentInput"
+            type="text"
+            placeholder="Escribe un comentario..."
+            required
+          />
+          <button type="submit" class="btn-primary sm">Enviar</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="themeModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Temas y colores</h2>
+          <button class="icon-btn" data-close="themeModal">✕</button>
+        </div>
+        <div class="form-stack">
+          <label class="label">Ambiente</label>
+          <div id="themeGrid" class="theme-grid"></div>
+          <label class="label">Color de acento</label>
+          <div class="row-inline">
+            <div id="accentGrid" class="swatch-row"></div>
+            <input
+              id="customAccent"
+              type="color"
+              value="#E45735"
+              title="Color libre"
+            />
+          </div>
+          <label class="label">Textura de fondo</label>
+          <div id="textureGroup" class="row-inline">
+            <button type="button" class="btn-outline sm" data-texture="liso">
+              Liso
+            </button>
+            <button
+              type="button"
+              class="btn-outline sm"
+              data-texture="punteado"
+            >
+              Punteado
+            </button>
+            <button
+              type="button"
+              class="btn-outline sm"
+              data-texture="cuadricula"
+            >
+              Cuadrícula
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="profileModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Editar perfil</h2>
+          <button class="icon-btn" data-close="profileModal">✕</button>
+        </div>
+        <form id="profileForm" class="form-stack">
+          <input id="editName" type="text" placeholder="Tu nombre" required />
+          <input id="editWork" type="text" placeholder="💼 Dónde trabajas" />
+          <input
+            id="editStatus"
+            type="text"
+            placeholder="Tu estado de hoy (ej: Tomando tereré)"
+          />
+          <textarea
+            id="editBio"
+            rows="2"
+            placeholder="Biografía breve"
+          ></textarea>
+          <button type="submit" class="btn-primary full">
+            Guardar cambios
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

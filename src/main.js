@@ -1,0 +1,1265 @@
+import './style.css';
+import { supabase } from './supabase.js';
+
+// Cambia a false cuando ya tengas usuarios reales y quieras ocultar los de ejemplo
+const SHOW_DEMO_POSTS = true;
+
+const THEMES = [
+  { id: 'crema', label: 'Crema Clásico' },
+  { id: 'noche', label: 'Noche Cálida' },
+  { id: 'salvia', label: 'Bosque Salvia' },
+  { id: 'indigo', label: 'Medianoche Índigo' },
+  { id: 'durazno', label: 'Atardecer Durazno' },
+  { id: 'lavanda', label: 'Lavanda' },
+  { id: 'espresso', label: 'Café Espresso' },
+  { id: 'oceano', label: 'Océano Nórdico' },
+];
+
+const ACCENTS = [
+  '#E45735',
+  '#2A6F5B',
+  '#D98A1F',
+  '#3B6E8C',
+  '#C83E6B',
+  '#6D4AFF',
+  '#1F9D8B',
+  '#B84A27',
+];
+
+const CARD_STYLES = [
+  '',
+  'paper-cream',
+  'paper-sage',
+  'linear-gradient(135deg,#E07A18,#F2994A)',
+  'linear-gradient(135deg,#2A6F5B,#52B788)',
+  'linear-gradient(135deg,#3B6E8C,#6CA6CD)',
+  'linear-gradient(135deg,#6D4AFF,#C83E6B)',
+  'linear-gradient(135deg,#1F1B18,#594A42)',
+];
+
+const CATEGORIES = [
+  'Todos',
+  'Comida',
+  'Trabajo',
+  'Salida',
+  'Café',
+  'Viaje',
+  'Día a día',
+];
+
+const minutesAgo = (m) => new Date(Date.now() - m * 60000).toISOString();
+
+const DEMO_PROFILES = [
+  {
+    id: 'demo-sofia',
+    username: 'sofia_b',
+    full_name: 'Sofía Benítez',
+    initials: 'SB',
+    color: '#E45735',
+    workplace: 'Panadería Masa Madre',
+    status_text: 'Desayuno de croissants recién salidos',
+    place_now: 'Café del Centro',
+    status_at: minutesAgo(18),
+  },
+  {
+    id: 'demo-valen',
+    username: 'valen_nunez',
+    full_name: 'Valentina Núñez',
+    initials: 'VN',
+    color: '#2A6F5B',
+    workplace: 'Librería El Lector Sur',
+    status_text: 'Mate cocido tibio detrás del mostrador',
+    place_now: 'Barrio Las Mercedes',
+    status_at: minutesAgo(45),
+  },
+  {
+    id: 'demo-marcos',
+    username: 'marcos_v',
+    full_name: 'Marcos Villalba',
+    initials: 'MV',
+    color: '#3B6E8C',
+    workplace: 'Estudio Creativo Nexo',
+    status_text: 'Almorzando con Sofía y el equipo',
+    place_now: 'Bistró Villa Morra',
+    status_at: minutesAgo(95),
+  },
+  {
+    id: 'demo-lucia',
+    username: 'lucia_c',
+    full_name: 'Lucía Cáceres',
+    initials: 'LC',
+    color: '#6D4AFF',
+    workplace: 'Emprendimiento Cerámica Viva',
+    status_text: 'Armando mesa para la feria',
+    place_now: 'Feria del Parque',
+    status_at: minutesAgo(260),
+  },
+  {
+    id: 'demo-tomas',
+    username: 'tomas_g',
+    full_name: 'Tomás Galeano',
+    initials: 'TG',
+    color: '#D98A1F',
+    workplace: 'Arquitectura Taller Sur',
+    status_text: 'Revisando planos frente al lago',
+    place_now: 'San Bernardino',
+    status_at: minutesAgo(390),
+  },
+];
+
+const DEMO_POSTS = [
+  {
+    id: 'demo-post-1',
+    user_id: 'demo-sofia',
+    profiles: DEMO_PROFILES[0],
+    content:
+      'Salió la primera tanda de croissants de manteca y nos sentamos diez minutos en la vereda a desayunar tranquilos antes de abrir la panadería.',
+    place: 'Café del Centro',
+    ate_with: 'Desayunando con Marcos y Lucía',
+    workplace: 'Panadería Masa Madre',
+    category: 'Café',
+    image_url:
+      'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80',
+    card_style: '',
+    created_at: minutesAgo(24),
+    base_likes: 4,
+    demo_comments: [
+      {
+        username: 'marcos_v',
+        content: 'Los mejores croissants del centro, sin discusión.',
+      },
+      {
+        username: 'valen_nunez',
+        content: 'Guárdame dos para la tarde por favor.',
+      },
+    ],
+  },
+  {
+    id: 'demo-post-2',
+    user_id: 'demo-valen',
+    profiles: DEMO_PROFILES[1],
+    content:
+      'Mañana de lluvia suave, olor a libros recién desempaquetados en la vidriera y un termo de mate cocido tibio detrás del mostrador.',
+    place: 'Barrio Las Mercedes',
+    ate_with: 'Merienda con lectores habituales',
+    workplace: 'Librería El Lector Sur',
+    category: 'Trabajo',
+    image_url: '',
+    card_style: 'paper-cream',
+    created_at: minutesAgo(62),
+    base_likes: 3,
+    demo_comments: [
+      { username: 'lucia_c', content: 'Qué plan perfecto para este clima.' },
+    ],
+  },
+  {
+    id: 'demo-post-3',
+    user_id: 'demo-marcos',
+    profiles: DEMO_PROFILES[2],
+    content:
+      'Pausa del mediodía después de cerrar el diseño de la campaña. Menú ejecutivo impecable y sobremesa larga.',
+    place: 'Bistró Villa Morra',
+    ate_with: 'Almorzando con Sofía y el equipo',
+    workplace: 'Estudio Creativo Nexo',
+    category: 'Comida',
+    image_url:
+      'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
+    card_style: '',
+    created_at: minutesAgo(125),
+    base_likes: 6,
+    demo_comments: [
+      { username: 'sofia_b', content: 'Repetimos la semana que viene.' },
+    ],
+  },
+  {
+    id: 'demo-post-4',
+    user_id: 'demo-lucia',
+    profiles: DEMO_PROFILES[3],
+    content:
+      'Después de una jornada intensa en el taller, caminar por la Costanera mirando caer el sol naranja te reinicia la semana entera.',
+    place: 'Costanera',
+    ate_with: 'Café frío con Fer',
+    workplace: 'Emprendimiento Cerámica Viva',
+    category: 'Salida',
+    image_url:
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+    card_style: '',
+    created_at: minutesAgo(290),
+    base_likes: 5,
+    demo_comments: [],
+  },
+  {
+    id: 'demo-post-5',
+    user_id: 'demo-tomas',
+    profiles: DEMO_PROFILES[4],
+    content:
+      'Escapada temprana a San Bernardino para revisar los planos de la galería frente al lago. A la noche cerramos con un asado familiar.',
+    place: 'San Bernardino',
+    ate_with: 'Cena familiar de fin de semana',
+    workplace: 'Arquitectura Taller Sur',
+    category: 'Viaje',
+    image_url: '',
+    card_style: 'linear-gradient(135deg,#E07A18,#F2994A)',
+    created_at: minutesAgo(420),
+    base_likes: 2,
+    demo_comments: [],
+  },
+];
+
+let currentUser = null;
+let currentProfile = null;
+let activeFeed = 'foryou';
+let activeCategory = 'Todos';
+let realPosts = [];
+let realProfiles = [];
+let followingIds = new Set();
+let activeCommentPostId = null;
+let selectedCardStyle = '';
+let isSignupMode = false;
+let deferredPrompt = null;
+
+// Estado local para interacciones en posts de ejemplo y guardados
+const loadJSON = (k, fallback) => {
+  try {
+    return JSON.parse(localStorage.getItem(k)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+let demoLikes = new Set(loadJSON('post_demo_likes', []));
+let demoFollows = new Set(
+  loadJSON('post_demo_follows', ['demo-sofia', 'demo-valen'])
+);
+let savedPosts = new Set(loadJSON('post_saved', []));
+let localDemoComments = loadJSON('post_demo_comments', {});
+
+const saveLocalState = () => {
+  localStorage.setItem('post_demo_likes', JSON.stringify([...demoLikes]));
+  localStorage.setItem('post_demo_follows', JSON.stringify([...demoFollows]));
+  localStorage.setItem('post_saved', JSON.stringify([...savedPosts]));
+  localStorage.setItem('post_demo_comments', JSON.stringify(localDemoComments));
+};
+
+const $ = (s) => document.querySelector(s);
+const esc = (s = '') =>
+  s.replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[
+        c
+      ])
+  );
+const isVideoUrl = (url = '') => /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url);
+
+function getAllPosts() {
+  return SHOW_DEMO_POSTS ? [...realPosts, ...DEMO_POSTS] : realPosts;
+}
+function getAllProfiles() {
+  return SHOW_DEMO_POSTS ? [...realProfiles, ...DEMO_PROFILES] : realProfiles;
+}
+
+function timeAgo(iso) {
+  const diffMin = Math.max(
+    1,
+    Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
+  );
+  if (diffMin < 60) return `hace ${diffMin} min`;
+  const h = Math.floor(diffMin / 60);
+  if (h < 24) return `hace ${h} h`;
+  return `hace ${Math.floor(h / 24)} d`;
+}
+
+function shortDate(iso) {
+  return new Date(iso).toLocaleDateString('es', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+function initialsOf(name = 'P') {
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] || 'P') + (parts[1]?.[0] || '')).toUpperCase();
+}
+
+function getVideoDuration(file) {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.onloadedmetadata = () => {
+      URL.revokeObjectURL(video.src);
+      resolve(video.duration);
+    };
+    video.onerror = () => {
+      URL.revokeObjectURL(video.src);
+      reject(new Error('No se pudo leer el video'));
+    };
+    video.src = URL.createObjectURL(file);
+  });
+}
+
+function applySavedTheme() {
+  const theme = localStorage.getItem('post_theme') || 'noche';
+  const accent = localStorage.getItem('post_accent') || '#E45735';
+  const texture = localStorage.getItem('post_texture') || 'liso';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-texture', texture);
+  document.documentElement.style.setProperty('--accent', accent);
+  document.documentElement.style.setProperty('--accent-soft', `${accent}24`);
+  $('#metaThemeColor')?.setAttribute('content', accent);
+  if ($('#customAccent')) $('#customAccent').value = accent;
+}
+
+function initThemeControls() {
+  $('#themeGrid').innerHTML = THEMES.map(
+    (t) =>
+      `<button type="button" class="theme-opt" data-pick-theme="${t.id}">${t.label}</button>`
+  ).join('');
+
+  $('#accentGrid').innerHTML = ACCENTS.map(
+    (c) =>
+      `<button type="button" class="swatch" style="background:${c}" data-pick-accent="${c}"></button>`
+  ).join('');
+
+  $('#cardColorPicker').innerHTML = CARD_STYLES.map((g, i) => {
+    const bg =
+      g === 'paper-cream'
+        ? '#F5F1E8'
+        : g === 'paper-sage'
+        ? '#E9F2EC'
+        : g || 'var(--border)';
+    return `<button type="button" class="swatch ${
+      i === 0 ? 'active' : ''
+    }" data-card-style="${g}" style="background:${bg}" title="${
+      i === 0 ? 'Sin tarjeta' : 'Tarjeta editorial'
+    }"></button>`;
+  }).join('');
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-pick-theme]');
+    if (t) {
+      localStorage.setItem('post_theme', t.dataset.pickTheme);
+      applySavedTheme();
+    }
+    const a = e.target.closest('[data-pick-accent]');
+    if (a) {
+      localStorage.setItem('post_accent', a.dataset.pickAccent);
+      applySavedTheme();
+    }
+    const tx = e.target.closest('[data-texture]');
+    if (tx) {
+      localStorage.setItem('post_texture', tx.dataset.texture);
+      applySavedTheme();
+    }
+    const cs = e.target.closest('[data-card-style]');
+    if (cs) {
+      selectedCardStyle = cs.dataset.cardStyle;
+      document
+        .querySelectorAll('[data-card-style]')
+        .forEach((b) => b.classList.remove('active'));
+      cs.classList.add('active');
+    }
+  });
+
+  $('#customAccent')?.addEventListener('input', (e) => {
+    localStorage.setItem('post_accent', e.target.value);
+    applySavedTheme();
+  });
+}
+
+function initPWA() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    $('#installBtnDesk')?.classList.remove('hidden');
+    $('#installBtnMob')?.classList.remove('hidden');
+  });
+  const triggerInstall = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  };
+  $('#installBtnDesk')?.addEventListener('click', triggerInstall);
+  $('#installBtnMob')?.addEventListener('click', triggerInstall);
+}
+
+async function syncSession() {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  currentUser = session?.user || null;
+  currentProfile = null;
+  followingIds = new Set();
+
+  if (currentUser) {
+    let { data: prof } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', currentUser.id)
+      .maybeSingle();
+    if (!prof) {
+      const meta = currentUser.user_metadata || {};
+      const fallbackUser =
+        (meta.username || currentUser.email?.split('@')[0] || 'usuario')
+          .toLowerCase()
+          .replace(/[^a-z0-9_]/g, '') +
+        '_' +
+        currentUser.id.slice(0, 4);
+      const { data: created } = await supabase
+        .from('profiles')
+        .upsert({
+          id: currentUser.id,
+          username: fallbackUser,
+          full_name: meta.full_name || 'Usuario',
+          workplace: meta.workplace || '',
+        })
+        .select()
+        .maybeSingle();
+      prof = created;
+    }
+    currentProfile = prof;
+    const { data: fol } = await supabase
+      .from('follows')
+      .select('following_id')
+      .eq('follower_id', currentUser.id);
+    followingIds = new Set((fol || []).map((f) => f.following_id));
+  }
+
+  renderUserChrome();
+  await loadAllData();
+}
+
+function renderUserChrome() {
+  const btn = $('#authHeaderBtn');
+  const box = $('#sideUserBox');
+  if (currentProfile) {
+    btn.textContent = `@${currentProfile.username}`;
+    btn.onclick = () => switchView('profile');
+    box.innerHTML = `<strong>${esc(
+      currentProfile.full_name
+    )}</strong><div class="muted">@${esc(currentProfile.username)}</div>`;
+  } else {
+    btn.textContent = 'Entrar';
+    btn.onclick = () => openModal('authModal');
+    box.innerHTML = `<button class="btn-outline sm" id="sideLoginBtn">Entrar o registrarse</button>`;
+    $('#sideLoginBtn')?.addEventListener('click', () => openModal('authModal'));
+  }
+}
+
+$('#authToggle').addEventListener('click', () => {
+  isSignupMode = !isSignupMode;
+  $('#signupFields').classList.toggle('hidden', !isSignupMode);
+  $('#authTitle').textContent = isSignupMode
+    ? 'Crear cuenta en Post'
+    : 'Entrar a Post';
+  $('#authSubmit').textContent = isSignupMode ? 'Registrarse' : 'Entrar';
+  $('#authToggle').textContent = isSignupMode
+    ? '¿Ya tienes cuenta? Inicia sesión'
+    : '¿No tienes cuenta? Regístrate';
+  $('#authError').textContent = '';
+});
+
+$('#authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#authError').textContent = '';
+  const email = $('#authEmail').value.trim();
+  const password = $('#authPass').value;
+
+  if (isSignupMode) {
+    const full_name = $('#authName').value.trim() || 'Usuario';
+    const username = $('#authUser').value.trim() || email.split('@')[0];
+    const workplace = $('#authWork').value.trim();
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name, username, workplace } },
+    });
+    if (error) return ($('#authError').textContent = error.message);
+  } else {
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) return ($('#authError').textContent = error.message);
+  }
+  closeModal('authModal');
+  $('#authForm').reset();
+  await syncSession();
+});
+
+async function loadAllData() {
+  try {
+    const [{ data: posts }, { data: profiles }] = await Promise.all([
+      supabase
+        .from('posts')
+        .select(
+          '*, profiles:user_id(id, username, full_name, workplace), likes(user_id), comments(id)'
+        )
+        .order('created_at', { ascending: false })
+        .limit(50),
+      supabase
+        .from('profiles')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(15),
+    ]);
+    realPosts = posts || [];
+    realProfiles = profiles || [];
+  } catch {
+    realPosts = [];
+    realProfiles = [];
+  }
+
+  renderCircleBar();
+  renderWidgets();
+  renderFeed();
+  renderDiscover($('#searchInput')?.value || '');
+  renderProfile();
+}
+
+function renderCircleBar() {
+  const profiles = getAllProfiles().filter(
+    (p) => p.id !== currentUser?.id && (p.status_text || p.workplace)
+  );
+  const myInitials = currentProfile
+    ? initialsOf(currentProfile.full_name)
+    : 'P';
+
+  $('#circleBar').innerHTML = `
+    <div class="quick-box">
+      <div class="quick-top">
+        <div class="avatar" style="width:36px;height:36px;font-size:13px">${esc(
+          myInitials
+        )}</div>
+        <button type="button" class="quick-trigger" data-quick-open="postText">¿A dónde fuiste hoy, con quién comiste?</button>
+      </div>
+      <div class="quick-shortcuts">
+        <button type="button" class="quick-pill" data-quick-open="postPlace">📍 Lugar</button>
+        <button type="button" class="quick-pill" data-quick-open="postAteWith">🍽️ Comida</button>
+        <button type="button" class="quick-pill" data-quick-open="postWork">💼 Trabajo</button>
+      </div>
+    </div>
+
+    <div class="circle-section">
+      <div class="circle-head">
+        <h3>Hoy en tu círculo</h3>
+        <button type="button" id="btnQuickStatus">+ Actualizar estado</button>
+      </div>
+      <div class="circle-scroll">
+        <div class="circle-card mine" id="myStatusCard">
+          <div class="circle-card-top">
+            <div class="circle-mini-av" style="background:var(--surface-2);color:var(--text)">+</div>
+            <div>
+              <strong>Tu estado</strong>
+              <small>${currentProfile ? 'Editar' : 'Entrar'}</small>
+            </div>
+          </div>
+          <div class="circle-note">${esc(
+            currentProfile?.status_text || 'Cuenta dónde estás hoy'
+          )}</div>
+        </div>
+        ${profiles
+          .map(
+            (p) => `
+          <div class="circle-card">
+            <div class="circle-card-top">
+              <div class="circle-mini-av" style="background:${
+                p.color || 'var(--accent)'
+              }">${esc(p.initials || initialsOf(p.full_name))}</div>
+              <div>
+                <strong>${esc(
+                  (p.full_name || 'Usuario').split(' ')[0]
+                )}</strong>
+                <small>${p.status_at ? timeAgo(p.status_at) : 'hoy'}</small>
+              </div>
+            </div>
+            <div class="circle-place">📍 ${esc(
+              p.place_now || p.workplace || 'En Post'
+            )}</div>
+            <div class="circle-note">${esc(
+              p.status_text || p.workplace || ''
+            )}</div>
+          </div>
+        `
+          )
+          .join('')}
+      </div>
+    </div>
+
+    <div class="cat-strip">
+      ${CATEGORIES.map(
+        (c) => `
+        <button type="button" class="cat-pill ${
+          activeCategory === c ? 'active' : ''
+        }" data-cat="${esc(c)}">${esc(c)}</button>
+      `
+      ).join('')}
+    </div>
+  `;
+
+  const openStatus = () => {
+    if (!currentUser) return openModal('authModal');
+    $('#editName').value = currentProfile?.full_name || '';
+    $('#editWork').value = currentProfile?.workplace || '';
+    $('#editStatus').value = currentProfile?.status_text || '';
+    $('#editBio').value = currentProfile?.bio || '';
+    openModal('profileModal');
+  };
+  $('#btnQuickStatus')?.addEventListener('click', openStatus);
+  $('#myStatusCard')?.addEventListener('click', openStatus);
+}
+
+function renderWidgets() {
+  const posts = getAllPosts();
+  const profiles = getAllProfiles();
+  const places = [...new Set(posts.map((p) => p.place).filter(Boolean))].slice(
+    0,
+    8
+  );
+  $('#trendingPlaces').innerHTML = places.length
+    ? places
+        .map((pl) => `<span class="tag place">📍 ${esc(pl)}</span>`)
+        .join('')
+    : '<span class="muted sm">Aún sin lugares</span>';
+
+  const others = profiles.filter((p) => p.id !== currentUser?.id).slice(0, 5);
+  $('#suggestedUsers').innerHTML = others
+    .map((u) => {
+      const isFol = u.id.startsWith('demo-')
+        ? demoFollows.has(u.id)
+        : followingIds.has(u.id);
+      return `
+      <div class="suggested-row">
+        <div>
+          <strong>${esc(u.full_name)}</strong>
+          <div class="muted sm">@${esc(u.username)}</div>
+        </div>
+        <button class="btn-outline sm" data-follow="${u.id}">${
+        isFol ? 'Siguiendo' : 'Seguir'
+      }</button>
+      </div>`;
+    })
+    .join('');
+}
+
+function getPostMeta(p) {
+  const isDemo = p.id.startsWith('demo-');
+  const likedByMe = isDemo
+    ? demoLikes.has(p.id)
+    : Boolean(
+        currentUser && (p.likes || []).some((l) => l.user_id === currentUser.id)
+      );
+  const likesCount = isDemo
+    ? (p.base_likes || 0) + (demoLikes.has(p.id) ? 1 : 0)
+    : (p.likes || []).length;
+  const commentsCount = isDemo
+    ? (p.demo_comments?.length || 0) + (localDemoComments[p.id]?.length || 0)
+    : (p.comments || []).length;
+  const isFollowing = p.user_id.startsWith('demo-')
+    ? demoFollows.has(p.user_id)
+    : followingIds.has(p.user_id);
+  const isSaved = savedPosts.has(p.id);
+  return { isDemo, likedByMe, likesCount, commentsCount, isFollowing, isSaved };
+}
+
+function postCardHTML(p) {
+  const author = p.profiles || { full_name: 'Usuario', username: 'post' };
+  const isMine = currentUser?.id === p.user_id;
+  const { likedByMe, likesCount, commentsCount, isFollowing, isSaved } =
+    getPostMeta(p);
+  const avColor = author.color || 'var(--accent)';
+  const avText = author.initials || initialsOf(author.full_name);
+  const stampDate = shortDate(p.created_at);
+
+  const isEditorial = Boolean(p.card_style && !p.image_url);
+  const isPaper =
+    p.card_style === 'paper-cream' || p.card_style === 'paper-sage';
+  const editorialClass = isPaper
+    ? `editorial-card ${p.card_style}`
+    : 'editorial-card';
+  const editorialInline =
+    !isPaper && isEditorial
+      ? `style="background:${esc(p.card_style)};color:#fff"`
+      : '';
+
+  return `
+    <article class="card">
+      <div class="post-head">
+        <div class="author">
+          <div class="avatar" style="background:${avColor}">${esc(avText)}</div>
+          <div class="author-meta">
+            <div class="author-name-row">
+              <strong>${esc(author.full_name)}</strong>
+              <span>@${esc(author.username)}</span>
+            </div>
+            <div class="author-sub">
+              ${
+                author.workplace ? `💼 ${esc(author.workplace)} · ` : ''
+              }${timeAgo(p.created_at)}
+            </div>
+          </div>
+        </div>
+        ${
+          !isMine
+            ? `<button class="btn-outline sm" data-follow="${p.user_id}">${
+                isFollowing ? 'Siguiendo' : 'Seguir'
+              }</button>`
+            : ''
+        }
+      </div>
+
+      ${
+        p.place || p.ate_with || p.workplace || p.category
+          ? `
+        <div class="checkin-block">
+          ${
+            p.place
+              ? `<div class="checkin-row"><span>📍 ${esc(p.place)}</span></div>`
+              : ''
+          }
+          ${
+            p.ate_with
+              ? `<div class="checkin-row"><span>🍽️ ${esc(
+                  p.ate_with
+                )}</span></div>`
+              : ''
+          }
+          <div class="checkin-row muted-row">
+            ${p.workplace ? `<span>💼 ${esc(p.workplace)}</span>` : ''}
+            ${
+              p.category
+                ? `<span class="hash-pill">#${esc(p.category)}</span>`
+                : ''
+            }
+          </div>
+        </div>
+      `
+          : ''
+      }
+
+      ${
+        isEditorial
+          ? `
+        <div class="${editorialClass}" ${editorialInline}>
+          <div class="editorial-top">
+            <span>${esc(p.category || 'Post')}</span>
+            <span>${stampDate}</span>
+          </div>
+          <p class="editorial-quote">“${esc(p.content)}”</p>
+          <div class="editorial-sign">— ${esc(author.full_name)}</div>
+        </div>
+      `
+          : ''
+      }
+
+      ${
+        p.image_url
+          ? `
+        <div class="media-wrap">
+          ${
+            isVideoUrl(p.image_url)
+              ? `<video class="post-video" src="${esc(
+                  p.image_url
+                )}" controls playsinline preload="metadata"></video>`
+              : `<img class="post-img" src="${esc(
+                  p.image_url
+                )}" alt="Foto del post" loading="lazy" />`
+          }
+          ${
+            p.place
+              ? `<span class="media-stamp">📍 ${esc(
+                  p.place
+                )} · ${stampDate}</span>`
+              : ''
+          }
+          ${
+            p.category
+              ? `<span class="media-cat">${esc(p.category)}</span>`
+              : ''
+          }
+        </div>
+      `
+          : ''
+      }
+
+      ${
+        !isEditorial && p.content
+          ? `<p class="post-text">${esc(p.content)}</p>`
+          : ''
+      }
+
+      <div class="post-actions">
+        <div class="act-group">
+          <button class="act-btn ${likedByMe ? 'liked' : ''}" data-like="${
+    p.id
+  }">♥ ${likesCount}</button>
+          <button class="act-btn" data-comments="${
+            p.id
+          }">💬 ${commentsCount}</button>
+        </div>
+        <div class="act-group">
+          <button class="act-btn ${isSaved ? 'saved' : ''}" data-save="${
+    p.id
+  }" title="Guardar">${isSaved ? '★' : '☆'}</button>
+          <button class="act-btn" data-share="${
+            p.id
+          }" title="Compartir">↗</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderFeed() {
+  let list = getAllPosts();
+  if (activeFeed === 'following') {
+    list = list.filter((p) => {
+      if (p.user_id === currentUser?.id) return true;
+      return p.user_id.startsWith('demo-')
+        ? demoFollows.has(p.user_id)
+        : followingIds.has(p.user_id);
+    });
+  }
+  if (activeCategory !== 'Todos') {
+    list = list.filter((p) => p.category === activeCategory);
+  }
+
+  $('#feedContainer').innerHTML = list.length
+    ? list.map(postCardHTML).join('')
+    : `<div class="card muted">No hay publicaciones en esta vista todavía.</div>`;
+}
+
+function renderDiscover(q = '') {
+  const term = q.trim().toLowerCase();
+  const all = getAllPosts();
+  const filtered = term
+    ? all.filter((p) =>
+        [
+          p.content,
+          p.place,
+          p.ate_with,
+          p.workplace,
+          p.category,
+          p.profiles?.username,
+          p.profiles?.full_name,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(term)
+      )
+    : all;
+  $('#discoverResults').innerHTML = filtered.length
+    ? filtered.map(postCardHTML).join('')
+    : '<div class="card muted">No se encontraron resultados.</div>';
+}
+
+function renderProfile() {
+  const el = $('#profileContainer');
+  if (!currentProfile) {
+    el.innerHTML = `<div class="card"><p class="muted" style="margin-bottom:12px">Inicia sesión para ver tu perfil y publicar tu día a día.</p><button class="btn-primary" data-open="auth">Entrar o registrarse</button></div>`;
+    return;
+  }
+  const myPosts = realPosts.filter((p) => p.user_id === currentUser.id);
+  const mySaved = getAllPosts().filter((p) => savedPosts.has(p.id));
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div class="post-head">
+        <div class="author">
+          <div class="avatar">${esc(initialsOf(currentProfile.full_name))}</div>
+          <div class="author-meta">
+            <strong>${esc(currentProfile.full_name)}</strong>
+            <div class="author-sub">@${esc(currentProfile.username)}</div>
+          </div>
+        </div>
+        <div class="row-inline">
+          <button class="btn-outline sm" id="btnEditProfile">Editar</button>
+          <button class="btn-outline sm" id="btnLogout">Salir</button>
+        </div>
+      </div>
+      ${
+        currentProfile.bio
+          ? `<p class="post-text">${esc(currentProfile.bio)}</p>`
+          : ''
+      }
+      <div class="checkins">
+        ${
+          currentProfile.workplace
+            ? `<span class="tag work">💼 ${esc(
+                currentProfile.workplace
+              )}</span>`
+            : ''
+        }
+        ${
+          currentProfile.status_text
+            ? `<span class="tag cat">✨ ${esc(
+                currentProfile.status_text
+              )}</span>`
+            : ''
+        }
+      </div>
+    </div>
+    <h3 style="font-family:'Fraunces',serif;margin:0 0 10px 4px">Tus publicaciones (${
+      myPosts.length
+    })</h3>
+    <div class="feed-list" style="margin-bottom:20px">
+      ${
+        myPosts.length
+          ? myPosts.map(postCardHTML).join('')
+          : '<div class="card muted">Aún no publicaste nada. ¡Toca + para tu primer Post!</div>'
+      }
+    </div>
+    ${
+      mySaved.length
+        ? `
+      <h3 style="font-family:'Fraunces',serif;margin:0 0 10px 4px">Guardados (${
+        mySaved.length
+      })</h3>
+      <div class="feed-list">${mySaved.map(postCardHTML).join('')}</div>
+    `
+        : ''
+    }
+  `;
+
+  $('#btnLogout').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    await syncSession();
+  });
+  $('#btnEditProfile').addEventListener('click', () => {
+    $('#editName').value = currentProfile.full_name || '';
+    $('#editWork').value = currentProfile.workplace || '';
+    $('#editStatus').value = currentProfile.status_text || '';
+    $('#editBio').value = currentProfile.bio || '';
+    openModal('profileModal');
+  });
+}
+
+$('#btnUseMyWork').addEventListener('click', () => {
+  if (currentProfile?.workplace)
+    $('#postWork').value = currentProfile.workplace;
+});
+
+$('#postImageInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file)
+    return ($('#fileName').textContent = 'O elige una tarjeta de color');
+
+  if (file.type.startsWith('video/')) {
+    if (file.size > 45 * 1024 * 1024) {
+      alert('El video es muy pesado (máximo 45 MB).');
+      e.target.value = '';
+      return ($('#fileName').textContent = 'O elige una tarjeta de color');
+    }
+    try {
+      const dur = await getVideoDuration(file);
+      if (dur > 30.5) {
+        alert(
+          `El video dura ${Math.ceil(
+            dur
+          )}s. El máximo permitido es de 30 segundos.`
+        );
+        e.target.value = '';
+        return ($('#fileName').textContent = 'O elige una tarjeta de color');
+      }
+      $('#fileName').textContent = `🎬 ${file.name} (${Math.round(dur)}s)`;
+    } catch {
+      $('#fileName').textContent = `🎬 ${file.name}`;
+    }
+  } else {
+    $('#fileName').textContent = `📷 ${file.name}`;
+  }
+});
+
+$('#postForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentUser) return openModal('authModal');
+
+  const btn = $('#postSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Publicando...';
+
+  try {
+    let image_url = '';
+    const file = $('#postImageInput').files[0];
+    if (file) {
+      const isVid = file.type.startsWith('video/');
+      if (isVid) {
+        if (file.size > 45 * 1024 * 1024)
+          throw new Error('El video supera los 45 MB.');
+        const dur = await getVideoDuration(file).catch(() => 0);
+        if (dur > 30.5) throw new Error('El video supera los 30 segundos.');
+      }
+      const ext = (
+        file.name.split('.').pop() || (isVid ? 'mp4' : 'jpg')
+      ).toLowerCase();
+      const path = `${currentUser.id}/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from('post-media')
+        .upload(path, file, { contentType: file.type });
+      if (upErr) throw upErr;
+      image_url = supabase.storage.from('post-media').getPublicUrl(path)
+        .data.publicUrl;
+    }
+
+    const { error } = await supabase.from('posts').insert({
+      user_id: currentUser.id,
+      content: $('#postText').value.trim(),
+      place: $('#postPlace').value.trim(),
+      ate_with: $('#postAteWith').value.trim(),
+      workplace: $('#postWork').value.trim(),
+      category: $('#postCategory').value,
+      image_url,
+      card_style: image_url ? '' : selectedCardStyle,
+    });
+    if (error) throw error;
+
+    $('#postForm').reset();
+    $('#fileName').textContent = 'O elige una tarjeta de color';
+    selectedCardStyle = '';
+    closeModal('composerModal');
+    await loadAllData();
+  } catch (err) {
+    alert('Error al publicar: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Publicar';
+  }
+});
+
+$('#profileForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+  await supabase
+    .from('profiles')
+    .update({
+      full_name: $('#editName').value.trim(),
+      workplace: $('#editWork').value.trim(),
+      status_text: $('#editStatus').value.trim(),
+      bio: $('#editBio').value.trim(),
+    })
+    .eq('id', currentUser.id);
+  closeModal('profileModal');
+  await syncSession();
+});
+
+async function openComments(postId) {
+  activeCommentPostId = postId;
+  openModal('commentsModal');
+
+  if (postId.startsWith('demo-')) {
+    const demoPost = DEMO_POSTS.find((p) => p.id === postId);
+    const list = [
+      ...(demoPost?.demo_comments || []),
+      ...(localDemoComments[postId] || []),
+    ];
+    $('#commentsList').innerHTML = list.length
+      ? list
+          .map(
+            (c) =>
+              `<div class="comment-item"><strong>@${esc(
+                c.username
+              )}</strong>${esc(c.content)}</div>`
+          )
+          .join('')
+      : '<div class="muted sm">Sé el primero en comentar.</div>';
+    return;
+  }
+
+  $('#commentsList').innerHTML = '<div class="muted sm">Cargando...</div>';
+  const { data } = await supabase
+    .from('comments')
+    .select('*, profiles:user_id(username)')
+    .eq('post_id', postId)
+    .order('created_at', { ascending: true });
+  $('#commentsList').innerHTML = (data || []).length
+    ? data
+        .map(
+          (c) =>
+            `<div class="comment-item"><strong>@${esc(
+              c.profiles?.username || 'user'
+            )}</strong>${esc(c.content)}</div>`
+        )
+        .join('')
+    : '<div class="muted sm">Sé el primero en comentar.</div>';
+}
+
+$('#commentForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const content = $('#commentInput').value.trim();
+  if (!content || !activeCommentPostId) return;
+
+  if (activeCommentPostId.startsWith('demo-')) {
+    const username = currentProfile?.username || 'invitado';
+    localDemoComments[activeCommentPostId] = [
+      ...(localDemoComments[activeCommentPostId] || []),
+      { username, content },
+    ];
+    saveLocalState();
+    $('#commentInput').value = '';
+    await openComments(activeCommentPostId);
+    renderFeed();
+    renderDiscover($('#searchInput')?.value || '');
+    return;
+  }
+
+  if (!currentUser) return openModal('authModal');
+  await supabase
+    .from('comments')
+    .insert({ post_id: activeCommentPostId, user_id: currentUser.id, content });
+  $('#commentInput').value = '';
+  await openComments(activeCommentPostId);
+  await loadAllData();
+});
+
+document.addEventListener('click', async (e) => {
+  const nav = e.target.closest('[data-nav]');
+  if (nav) switchView(nav.dataset.nav);
+
+  const feedTab = e.target.closest('[data-feed]');
+  if (feedTab) {
+    activeFeed = feedTab.dataset.feed;
+    document
+      .querySelectorAll('[data-feed]')
+      .forEach((b) => b.classList.toggle('active', b === feedTab));
+    renderFeed();
+  }
+
+  const catBtn = e.target.closest('[data-cat]');
+  if (catBtn) {
+    activeCategory = catBtn.dataset.cat;
+    document
+      .querySelectorAll('[data-cat]')
+      .forEach((b) => b.classList.toggle('active', b === catBtn));
+    renderFeed();
+  }
+
+  const quick = e.target.closest('[data-quick-open]');
+  if (quick) {
+    if (!currentUser) return openModal('authModal');
+    openModal('composerModal');
+    setTimeout(() => $(`#${quick.dataset.quickOpen}`)?.focus(), 60);
+  }
+
+  const open = e.target.closest('[data-open]');
+  if (open) {
+    if (open.dataset.open === 'composer' && !currentUser)
+      return openModal('authModal');
+    openModal(`${open.dataset.open}Modal`);
+  }
+
+  const close = e.target.closest('[data-close]');
+  if (close) closeModal(close.dataset.close);
+
+  const likeBtn = e.target.closest('[data-like]');
+  if (likeBtn) {
+    const postId = likeBtn.dataset.like;
+    if (postId.startsWith('demo-')) {
+      demoLikes.has(postId) ? demoLikes.delete(postId) : demoLikes.add(postId);
+      saveLocalState();
+      renderFeed();
+      renderDiscover($('#searchInput')?.value || '');
+      return;
+    }
+    if (!currentUser) return openModal('authModal');
+    if (likeBtn.classList.contains('liked')) {
+      await supabase
+        .from('likes')
+        .delete()
+        .match({ user_id: currentUser.id, post_id: postId });
+    } else {
+      await supabase
+        .from('likes')
+        .insert({ user_id: currentUser.id, post_id: postId });
+    }
+    await loadAllData();
+  }
+
+  const folBtn = e.target.closest('[data-follow]');
+  if (folBtn) {
+    const targetId = folBtn.dataset.follow;
+    if (targetId.startsWith('demo-')) {
+      demoFollows.has(targetId)
+        ? demoFollows.delete(targetId)
+        : demoFollows.add(targetId);
+      saveLocalState();
+      renderWidgets();
+      renderFeed();
+      renderDiscover($('#searchInput')?.value || '');
+      return;
+    }
+    if (!currentUser) return openModal('authModal');
+    if (followingIds.has(targetId)) {
+      await supabase
+        .from('follows')
+        .delete()
+        .match({ follower_id: currentUser.id, following_id: targetId });
+      followingIds.delete(targetId);
+    } else {
+      await supabase
+        .from('follows')
+        .insert({ follower_id: currentUser.id, following_id: targetId });
+      followingIds.add(targetId);
+    }
+    await loadAllData();
+  }
+
+  const saveBtn = e.target.closest('[data-save]');
+  if (saveBtn) {
+    const postId = saveBtn.dataset.save;
+    savedPosts.has(postId) ? savedPosts.delete(postId) : savedPosts.add(postId);
+    saveLocalState();
+    renderFeed();
+    renderDiscover($('#searchInput')?.value || '');
+    renderProfile();
+  }
+
+  const shareBtn = e.target.closest('[data-share]');
+  if (shareBtn) {
+    const post = getAllPosts().find((p) => p.id === shareBtn.dataset.share);
+    const text = post
+      ? `${post.profiles?.full_name || 'Post'}: ${post.content || post.place}`
+      : 'Mira esto en Post';
+    if (navigator.share) {
+      navigator
+        .share({ title: 'Post', text, url: location.href })
+        .catch(() => {});
+    } else {
+      navigator.clipboard
+        ?.writeText(`${text} — ${location.href}`)
+        .catch(() => {});
+      shareBtn.textContent = '✓';
+      setTimeout(() => (shareBtn.textContent = '↗'), 1200);
+    }
+  }
+
+  const comBtn = e.target.closest('[data-comments]');
+  if (comBtn) openComments(comBtn.dataset.comments);
+});
+
+$('#searchInput').addEventListener('input', (e) =>
+  renderDiscover(e.target.value)
+);
+
+function switchView(name) {
+  document
+    .querySelectorAll('.view')
+    .forEach((v) => v.classList.remove('active'));
+  $(`#view-${name}`).classList.add('active');
+  document
+    .querySelectorAll('[data-nav]')
+    .forEach((b) => b.classList.toggle('active', b.dataset.nav === name));
+}
+function openModal(id) {
+  $(`#${id}`)?.classList.remove('hidden');
+}
+function closeModal(id) {
+  $(`#${id}`)?.classList.add('hidden');
+}
+
+applySavedTheme();
+initThemeControls();
+initPWA();
+syncSession();
+setTimeout(() => $('#splash').classList.add('done'), 700);
