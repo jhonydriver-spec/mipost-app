@@ -28,7 +28,8 @@ const CARD_STYLES = [
   'linear-gradient(135deg,#1F1B18,#594A42)'
 ];
 
-const CATEGORIES = ['Todos', 'Comida', 'Trabajo', 'Salida', 'Café', 'Viaje', 'Día a día'];
+const CATEGORIES = ['Todos', 'Almacén', 'Ropa', 'Comida', 'Electrónica', 'Hogar', 'Ofertas', 'Otros'];
+
 
 const minutesAgo = (m) => new Date(Date.now() - m * 60000).toISOString();
 
@@ -159,6 +160,112 @@ const saveLocalState = () => {
 const $ = (s) => document.querySelector(s);
 const esc = (s = '') => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isVideoUrl = (url = '') => /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url);
+const formatGs = (n = 0) => `Gs. ${Number(n || 0).toLocaleString('es-PY')}`;
+let cart = loadJSON('post_cart', []); // [{ post_id, store_id, store_name, whatsapp, title, price, qty }]
+let activeStoreFilter = null; // null = todas las tiendas
+
+function saveCart() {
+  localStorage.setItem('post_cart', JSON.stringify(cart));
+  renderCartFab();
+}
+
+function renderCartFab() {
+  let fab = $('#cartFab');
+  if (!fab) {
+    fab = document.createElement('button');
+    fab.id = 'cartFab';
+    fab.className = 'cart-fab hidden';
+    fab.type = 'button';
+    fab.addEventListener('click', openCartModal);
+    document.body.appendChild(fab);
+  }
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  fab.classList.toggle('hidden', count === 0);
+  fab.innerHTML = `🛒 ${count} · ${formatGs(total)}`;
+}
+
+function addToCart(postId) {
+  const p = getAllPosts().find((x) => x.id === postId);
+  if (!p) return;
+  const store = p.profiles || {};
+  const existing = cart.find((i) => i.post_id === postId);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({
+      post_id: p.id,
+      store_id: p.user_id,
+      store_name: store.store_name || store.full_name || 'Tienda',
+      whatsapp: (store.whatsapp || '').replace(/\D/g, ''),
+      title: (p.content || p.category || 'Producto').slice(0, 60),
+      price: Number(p.price || 0),
+      qty: 1
+    });
+  }
+  saveCart();
+}
+
+function openCartModal() {
+  let modal = $('#cartModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'cartModal';
+    modal.className = 'modal hidden';
+    modal.innerHTML = `
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Tu pedido</h2>
+          <button type="button" class="icon-btn" data-close="cartModal">✕</button>
+        </div>
+        <div id="cartItemsList" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto"></div>
+        <div class="cart-total-box">
+          <span>Total</span>
+          <span id="cartTotalText">Gs. 0</span>
+        </div>
+        <button type="button" class="wa-btn" id="btnSendWhatsApp">Enviar pedido por WhatsApp</button>
+      </div>`;
+    document.body.appendChild(modal);
+    $('#btnSendWhatsApp').addEventListener('click', sendCartByWhatsApp);
+  }
+  renderCartModal();
+  openModal('cartModal');
+}
+
+function renderCartModal() {
+  const list = $('#cartItemsList');
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  $('#cartTotalText').textContent = formatGs(total);
+  $('#btnSendWhatsApp').disabled = cart.length === 0;
+  list.innerHTML = cart.length
+    ? cart.map((i, idx) => `
+        <div class="cart-item-row">
+          <div style="min-width:0;flex:1">
+            <strong style="display:block;font-size:14px">${esc(i.title)}</strong>
+            <small class="muted">${esc(i.store_name)} · ${formatGs(i.price)}</small>
+          </div>
+          <div class="cart-qty-btns">
+            <button type="button" class="btn-outline sm" data-cart-dec="${idx}">−</button>
+            <strong>${i.qty}</strong>
+            <button type="button" class="btn-outline sm" data-cart-inc="${idx}">+</button>
+          </div>
+        </div>`).join('')
+    : '<div class="muted sm">Tu carrito está vacío.</div>';
+}
+
+function sendCartByWhatsApp() {
+  if (!cart.length) return;
+  const store = cart[0];
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const lines = cart.map((i) => `• ${i.qty}x ${i.title} (${formatGs(i.price * i.qty)})`).join('\n');
+  const msg = `Hola ${store.store_name}, quiero hacer este pedido:\n\n${lines}\n\nTotal: ${formatGs(total)}`;
+  const phone = store.whatsapp || '';
+  const url = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+    : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
 
 function getAllPosts() {
   return SHOW_DEMO_POSTS ? [...realPosts, ...DEMO_POSTS] : realPosts;
@@ -236,6 +343,21 @@ function initThemeControls() {
   }).join('');
 
   document.addEventListener('click', (e) => {
+    const addCartBtn = e.target.closest('[data-add-cart]');
+    if (addCartBtn) return addToCart(addCartBtn.dataset.addCart);
+  
+    const incBtn = e.target.closest('[data-cart-inc]');
+    if (incBtn) { cart[incBtn.dataset.cartInc].qty += 1; saveCart(); return renderCartModal(); }
+  
+    const decBtn = e.target.closest('[data-cart-dec]');
+    if (decBtn) {
+      const idx = Number(decBtn.dataset.cartDec);
+      cart[idx].qty -= 1;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCart();
+      return renderCartModal();
+    }
+  
     const t = e.target.closest('[data-pick-theme]');
     if (t) { localStorage.setItem('post_theme', t.dataset.pickTheme); applySavedTheme(); }
     const a = e.target.closest('[data-pick-accent]');
@@ -1332,3 +1454,4 @@ initMessagingUI();
 initPWA();
 syncSession();
 setTimeout(() => $('#splash').classList.add('done'), 700);
+renderCartFab();

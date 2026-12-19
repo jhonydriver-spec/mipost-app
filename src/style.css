@@ -1173,3 +1173,122 @@ html, body {
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
+/* === Modo Multi-Tienda / Shopify Local === */
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.store-badge.pro {
+  background: #10b98122;
+  color: #10b981;
+}
+
+.product-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 6px;
+}
+.product-price {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.stock-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #10b98120;
+  color: #10b981;
+}
+.stock-pill.out {
+  background: #e24b3b22;
+  color: #e24b3b;
+}
+
+.cart-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  z-index: 60;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cart-fab.hidden {
+  display: none;
+}
+
+.store-banner {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.store-banner-info strong {
+  font-size: 16px;
+  display: block;
+}
+.cart-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.cart-qty-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cart-total-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+}
+.wa-btn {
+  width: 100%;
+  background: #25d366;
+  color: #0b141a;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+.wa-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
