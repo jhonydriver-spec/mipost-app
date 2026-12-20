@@ -1067,6 +1067,16 @@ function postCardHTML(p) {
           <button class="act-btn" data-share="${p.id}" title="Compartir">↗</button>
         </div>
       </div>
+      ${p.price > 0 ? `
+      <div class="store-price-row">
+        <span class="price-tag">${formatGs(p.price)}</span>
+        <span class="stock-tag">${(p.stock ?? 0) > 0 ? `Stock: ${p.stock}` : 'Agotado'}</span>
+        <button type="button" class="btn-add-cart" data-add-cart="${p.id}" ${(p.stock ?? 0) <= 0 ? 'disabled' : ''}>
+          🛒 Agregar
+        </button>
+      </div>
+    ` : ''}
+
     </article>`;
 }
 
@@ -1217,6 +1227,9 @@ $('#postForm').addEventListener('submit', async (e) => {
       ate_with: $('#postAteWith').value.trim(),
       workplace: $('#postWork').value.trim(),
       category: $('#postCategory').value,
+      price: Number($('#postPrice')?.value || 0),
+      stock: Number($('#postStock')?.value || 0),
+       
       image_url,
       card_style: image_url ? '' : selectedCardStyle
     });
