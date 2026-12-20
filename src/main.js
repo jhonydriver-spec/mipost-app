@@ -28,7 +28,8 @@ const CARD_STYLES = [
   'linear-gradient(135deg,#1F1B18,#594A42)'
 ];
 
-const CATEGORIES = ['Todos', 'Almacén', 'Ropa', 'Comida', 'Electrónica', 'Hogar', 'Ofertas', 'Otros'];
+const CATEGORIES = ['Todos', 'Ofertas', 'Almacén', 'Ropería', 'Bazar', 'Frutas y Verduras', 'Lácteos', 'Bebidas', 'Carne', 'Panadería', 'Limpieza y Hogar', 'Electrónica', 'Otros'];
+
 
 
 const minutesAgo = (m) => new Date(Date.now() - m * 60000).toISOString();

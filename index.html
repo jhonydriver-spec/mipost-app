@@ -146,46 +146,57 @@
     <div id="composerModal" class="modal hidden">
       <div class="modal-card">
         <div class="modal-head">
-          <h2>Nuevo Post</h2>
+          <h2>Nuevo Producto / Oferta</h2>
+
           <button class="icon-btn" data-close="composerModal">✕</button>
         </div>
         <form id="postForm" class="form-stack">
           <textarea
             id="postText"
             rows="3"
-            placeholder="¿Qué estás haciendo hoy?"
+            placeholder="Nombre o descripción del producto / oferta..."
+
           ></textarea>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-            <input id="postPrice" type="number" min="0" placeholder="Precio en Gs. (ej: 25000)" />
-            <input id="postStock" type="number" min="0" placeholder="Stock (ej: 10)" value="1" />
+            <input id="postPrice" type="number" min="0" placeholder="Precio (Gs.)" />
+            <input id="postStock" type="number" min="0" placeholder="Stock (ej: 10)" />
+          
           </div>
           
           <div class="grid-2">
             <input
               id="postPlace"
               type="text"
-              placeholder="📍 Lugar donde fuiste"
+              placeholder="🏷️ Marca o presentación"
+
             />
             <input
               id="postAteWith"
               type="text"
-              placeholder="🍽️ Con quién comiste"
+              placeholder="🔥 Oferta o detalle (ej: Promo 2x1)"
             />
           </div>
           <div class="row-inline">
-            <input id="postWork" type="text" placeholder="💼 Dónde trabajas" />
+            <input id="postWork" type="text" placeholder="🏪 Tienda o sucursal" />
             <button type="button" class="btn-outline sm" id="btnUseMyWork">
-              Mi trabajo
+              Mi tienda
             </button>
           </div>
           <select id="postCategory">
-            <option value="Día a día">Día a día</option>
-            <option value="Comida">Comida</option>
-            <option value="Trabajo">Trabajo</option>
-            <option value="Salida">Salida</option>
-            <option value="Café">Café</option>
-            <option value="Viaje">Viaje</option>
+            <option value="Ofertas">Ofertas</option>
+            <option value="Almacén">Almacén</option>
+            <option value="Ropería">Ropería</option>
+            <option value="Bazar">Bazar</option>
+            <option value="Frutas y Verduras">Frutas y Verduras</option>
+            <option value="Lácteos">Lácteos</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Carne">Carne</option>
+            <option value="Panadería">Panadería</option>
+            <option value="Limpieza y Hogar">Limpieza y Hogar</option>
+            <option value="Electrónica">Electrónica</option>
+            <option value="Otros">Otros</option>
           </select>
+          
           <div class="upload-row">
             <label class="btn-outline sm">
               📷 Foto / 🎬 Video (60s)
