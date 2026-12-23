@@ -886,46 +886,18 @@ function renderCircleBar() {
     <div class="quick-box">
       <div class="quick-top">
         <div class="avatar" style="width:36px;height:36px;font-size:13px">${esc(myInitials)}</div>
-        <button type="button" class="quick-trigger" data-quick-open="postText">¿A dónde fuiste hoy, con quién comiste?</button>
-      </div>
-      <div class="quick-shortcuts">
-        <button type="button" class="quick-pill" data-quick-open="postPlace">📍 Lugar</button>
-        <button type="button" class="quick-pill" data-quick-open="postAteWith">🍽️ Comida</button>
-        <button type="button" class="quick-pill" data-quick-open="postWork">💼 Trabajo</button>
+        <button type="button" class="quick-trigger" data-quick-open="postText">Publicar nuevo producto u oferta...</button>
+        </div>
+        <div class="quick-shortcuts">
+          <button type="button" class="quick-pill" data-quick-open="postPrice">Precio (Gs.)</button>
+          <button type="button" class="quick-pill" data-quick-open="postStock">Stock</button>
+          <button type="button" class="quick-pill" data-quick-open="postWork">Mi tienda</button>
+        </div>
+  
       </div>
     </div>
 
-    <div class="circle-section">
-      <div class="circle-head">
-        <h3>Hoy en tu círculo</h3>
-        <button type="button" id="btnQuickStatus">+ Actualizar estado</button>
-      </div>
-      <div class="circle-scroll">
-        <div class="circle-card mine" id="myStatusCard">
-          <div class="circle-card-top">
-            <div class="circle-mini-av" style="background:var(--surface-2);color:var(--text)">+</div>
-            <div>
-              <strong>Tu estado</strong>
-              <small>${currentProfile ? 'Editar' : 'Entrar'}</small>
-            </div>
-          </div>
-          <div class="circle-note">${esc(currentProfile?.status_text || 'Cuenta dónde estás hoy')}</div>
-        </div>
-        ${profiles.map((p) => `
-          <div class="circle-card" data-open-chat="${p.id}" style="cursor:pointer" title="Enviar mensaje a ${esc(p.full_name)}">
-            <div class="circle-card-top">
-              <div class="circle-mini-av" style="background:${p.color || 'var(--accent)'}">${esc(p.initials || initialsOf(p.full_name))}</div>
-              <div>
-                <strong>${esc((p.full_name || 'Usuario').split(' ')[0])}</strong>
-                <small>${p.status_at ? timeAgo(p.status_at) : 'hoy'}</small>
-              </div>
-            </div>
-            <div class="circle-place">📍 ${esc(p.place_now || p.workplace || 'En Post')}</div>
-            <div class="circle-note">${esc(p.status_text || p.workplace || '')}</div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
+   
 
     <div class="cat-strip">
       ${CATEGORIES.map((c) => `
