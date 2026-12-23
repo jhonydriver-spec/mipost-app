@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Post" />
+    <meta name="apple-mobile-web-app-title" content="Post-tienda" />
     <meta name="theme-color" content="#E45735" id="metaThemeColor" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,17 +16,17 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>Post</title>
+    <title>Post-tienda</title>
   </head>
   <body>
     <div id="splash" class="splash">
       <div class="splash-icon">P</div>
-      <div class="splash-title">Post</div>
+      <div class="splash-title">Post-tienda</div>
     </div>
 
     <div class="app-shell">
       <aside class="sidebar">
-        <div class="brand">Post</div>
+        <div class="brand">Post-tienda</div>
         <nav class="side-nav">
           <button class="nav-btn active" data-nav="feed">Inicio</button>
           <button class="nav-btn" data-nav="discover">Explorar</button>
@@ -102,12 +102,19 @@
     <div id="authModal" class="modal hidden">
       <div class="modal-card">
         <div class="modal-head">
-          <h2 id="authTitle">Entrar a Post</h2>
+          <h2 id="authTitle">Entrar a Post-tienda</h2>
+
           <button class="icon-btn" data-close="authModal">✕</button>
         </div>
         <form id="authForm" class="form-stack">
           <div id="signupFields" class="form-stack hidden">
-            <input id="authName" type="text" placeholder="Tu nombre" />
+            <input id="authName" type="text" placeholder="Tu nombre o nombre de tu tienda" />
+            <select id="regRole">
+              <option value="comprador">Quiero comprar (Usuario normal)</option>
+              <option value="tienda">Quiero vender (Registrar mi tienda)</option>
+            </select>
+            <input id="regWhatsapp" type="tel" placeholder="WhatsApp de pedidos (solo si eres tienda)" />
+            
             <input
               id="authUser"
               type="text"
@@ -116,7 +123,8 @@
             <input
               id="authWork"
               type="text"
-              placeholder="¿Dónde trabajas? (opcional)"
+              placeholder="Rubro o dirección de tu tienda (opcional)"
+
             />
           </div>
           <input

@@ -838,10 +838,14 @@ $('#authForm').addEventListener('submit', async (e) => {
     const full_name = $('#authName').value.trim() || 'Usuario';
     const username = $('#authUser').value.trim() || email.split('@')[0];
     const workplace = $('#authWork').value.trim();
+    const role = $('#regRole')?.value || 'comprador';
+const whatsapp = $('#regWhatsapp')?.value.trim() || '';
+
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name, username, workplace } }
+      options: { data: { full_name, username, workplace, role, whatsapp } }
+
     });
     if (error) return ($('#authError').textContent = error.message);
   } else {
@@ -881,8 +885,13 @@ async function loadAllData() {
 function renderCircleBar() {
   const profiles = getAllProfiles().filter((p) => p.id !== currentUser?.id && (p.status_text || p.workplace));
   const myInitials = currentProfile ? initialsOf(currentProfile.full_name) : 'P';
+  const isTienda = currentProfile?.role === 'tienda';
+  const fab = document.querySelector('.mnav-fab');
+  if (fab) fab.style.display = isTienda ? 'flex' : 'none';
 
   $('#circleBar').innerHTML = `
+  ${isTienda ? `
+
     <div class="quick-box">
       <div class="quick-top">
         <div class="avatar" style="width:36px;height:36px;font-size:13px">${esc(myInitials)}</div>
@@ -896,6 +905,7 @@ function renderCircleBar() {
   
       </div>
     </div>
+    ` : ''}
 
    
 
