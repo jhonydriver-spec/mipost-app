@@ -910,6 +910,8 @@ function renderCircleBar() {
     if (!currentUser) return openModal('authModal');
     $('#editName').value = currentProfile?.full_name || '';
     $('#editWork').value = currentProfile?.workplace || '';
+    $('#editWhatsapp').value = currentProfile?.whatsapp || '';
+
     $('#editStatus').value = currentProfile?.status_text || '';
     $('#editBio').value = currentProfile?.bio || '';
     openModal('profileModal');
@@ -1227,6 +1229,8 @@ $('#profileForm').addEventListener('submit', async (e) => {
   await supabase.from('profiles').update({
     full_name: $('#editName').value.trim(),
     workplace: $('#editWork').value.trim(),
+    whatsapp: $('#editWhatsapp').value.trim(),
+
     status_text: $('#editStatus').value.trim(),
     bio: $('#editBio').value.trim()
   }).eq('id', currentUser.id);

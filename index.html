@@ -284,16 +284,20 @@
     <div id="profileModal" class="modal hidden">
       <div class="modal-card">
         <div class="modal-head">
-          <h2>Editar perfil</h2>
+          <h2>Configurar mi tienda</h2>
+
           <button class="icon-btn" data-close="profileModal">✕</button>
         </div>
         <form id="profileForm" class="form-stack">
-          <input id="editName" type="text" placeholder="Tu nombre" required />
-          <input id="editWork" type="text" placeholder="💼 Dónde trabajas" />
+          <input id="editName" type="text" placeholder="Nombre de tu tienda (ej: Minimarket El Sol)" required />
+          <input id="editWork" type="text" placeholder="Rubro o dirección (ej: Almacén · Repatriación)" />
+          <input id="editWhatsapp" type="tel" placeholder="WhatsApp de pedidos (ej: 0981123456)" />
+  
           <input
             id="editStatus"
             type="text"
-            placeholder="Tu estado de hoy (ej: Tomando tereré)"
+            placeholder="Horario o promo del día (ej: Abierto hasta las 21hs)"
+
           />
           <textarea
             id="editBio"
